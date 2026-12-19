@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { get } = require('../db');
 const { signaturePath } = require('../lib/uploads');
+const { chromeArgs } = require('../config');
 const { renderDocumentHtml } = require('./template');
 
 const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
@@ -29,7 +30,7 @@ async function renderDocumentPdf({ document, company, client, logoFile, signatur
 
   // Loaded on first use: the browser engine is only needed for PDFs.
   const puppeteer = require('puppeteer');
-  const browser = await puppeteer.launch({ headless: true });
+  const browser = await puppeteer.launch({ headless: true, args: chromeArgs });
   try {
     const page = await browser.newPage();
     await page.setJavaScriptEnabled(false);

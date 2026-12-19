@@ -107,3 +107,24 @@ test('API info is public and unknown routes return 404', async () => {
   assert.equal((await api('GET', '/api')).status, 200);
   assert.equal((await api('GET', '/api/does-not-exist')).status, 404);
 });
+
+test('responses carry security headers; health check is public', async () => {
+  const res = await api('GET', '/api/health');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.data, { status: 'ok' });
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.match(res.headers.get('content-security-policy'), /default-src 'self'/);
+  assert.equal(res.headers.get('x-powered-by'), null);
+});
+
+test('repeated failed logins are blocked for a while', async () => {
+  for (let i = 0; i < 10; i += 1) {
+    await api('POST', '/api/login', { body: { username: 'guessme', password: `wrong${i}` } });
+  }
+  const blocked = await api('POST', '/api/login', { body: { username: 'guessme', password: 'another' } });
+  assert.equal(blocked.status, 429);
+  assert.match(blocked.data.message, /Too many failed attempts/);
+  // Others on the same network can still log in.
+  assert.equal((await api('POST', '/api/login', { body: { username: 'admin', password: 'AdminPass123' } })).status, 200);
+});

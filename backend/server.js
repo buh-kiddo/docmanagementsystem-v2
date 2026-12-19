@@ -3,6 +3,7 @@ const { initDatabase } = require('./src/db');
 const { loadSettings } = require('./src/settings');
 const { ensureAdminAccount } = require('./src/bootstrap');
 const { createApp } = require('./src/app');
+const { startBackupSchedule } = require('./src/backups');
 
 async function start({ port = config.port } = {}) {
   config.ensureDirectories();
@@ -18,7 +19,10 @@ async function start({ port = config.port } = {}) {
 
 if (require.main === module) {
   start()
-    .then((server) => console.log(`Server running on http://localhost:${server.address().port}`))
+    .then((server) => {
+      startBackupSchedule();
+      console.log(`Server running on http://localhost:${server.address().port}`);
+    })
     .catch((error) => {
       console.error('Server failed to start:', error);
       process.exit(1);

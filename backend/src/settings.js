@@ -10,6 +10,11 @@ const DEFAULTS = Object.freeze({
   maxFileSize: 10,
   allowedFileTypes: ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.jpg', '.jpeg', '.png'],
   sessionTimeout: 24,
+  autoBackup: {
+    enabled: true,
+    intervalHours: 24,
+    keep: 14
+  },
   passwordPolicy: {
     minLength: 8,
     requireUppercase: false,
@@ -67,6 +72,14 @@ async function updateSettings(incoming = {}) {
     next.passwordPolicy.minLength = clamp(next.passwordPolicy.minLength, 6, 64, 8);
   }
 
+  if (incoming.autoBackup) {
+    next.autoBackup = { ...current.autoBackup, ...incoming.autoBackup };
+  }
+  next.autoBackup = {
+    enabled: Boolean(next.autoBackup?.enabled),
+    intervalHours: clamp(next.autoBackup?.intervalHours, 1, 24 * 7, 24),
+    keep: clamp(next.autoBackup?.keep, 1, 365, 14)
+  };
   next.maintenanceMode = Boolean(next.maintenanceMode);
   next.maxFileSize = clamp(next.maxFileSize, 1, 200, 10);
   next.sessionTimeout = clamp(next.sessionTimeout, 1, 720, 24);

@@ -7,6 +7,9 @@ backend/uploads/
 .env
 *.env.local
 
+# Docker volumes on a server
+storage/
+
 # Builds and logs
 frontend/build/
 *.log

@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const { get, run } = require('../db');
-const { jwtSecret } = require('../config');
+const { jwtSecret, loginLimit } = require('../config');
 const { passwordProblem, sessionTimeoutHours } = require('../settings');
 const { authenticate } = require('../middleware/auth');
 const { asyncHandler, badRequest, clientIp } = require('../lib/http');
@@ -19,6 +19,16 @@ router.post('/login', asyncHandler(async (req, res) => {
   const username = trimmed(req.body.username);
   const password = String(req.body.password || '');
   const ip = clientIp(req);
+
+  // Slow down password guessing: too many failures for this name or address locks it for a while.
+  const failures = await get(
+    `SELECT SUM(username = ?) AS byName, SUM(ip_address = ?) AS byAddress FROM login_attempts
+     WHERE success = 0 AND created_at >= datetime('now', ?)`,
+    [username, ip, `-${loginLimit.windowMinutes} minutes`]
+  );
+  if ((failures.byName || 0) >= loginLimit.perUsername || (failures.byAddress || 0) >= loginLimit.perAddress) {
+    return res.status(429).json({ message: `Too many failed attempts. Try again in ${loginLimit.windowMinutes} minutes.` });
+  }
 
   const user = username ? await get('SELECT * FROM users WHERE username = ?', [username]) : null;
   const passwordMatches = Boolean(user) && bcrypt.compareSync(password, user.password);

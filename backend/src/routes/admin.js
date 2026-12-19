@@ -10,6 +10,7 @@ const { toIso, trimmed, isValidEmail } = require('../lib/values');
 const { sendMail } = require('../lib/mailer');
 const { companyJSON, userJSON, clientJSON } = require('../lib/serializers');
 const { findDocuments } = require('../documents/repository');
+const { createBackup, listBackups, backupPath } = require('../backups');
 
 const BACKUP_FORMAT = 'dms-backup';
 const BACKUP_TABLES = ['companies', 'users', 'clients', 'documents', 'document_items', 'document_comments',
@@ -158,6 +159,20 @@ router.post('/system-restore', asyncHandler(async (req, res) => {
   await logActivity(req.user.id, 'SYSTEM_RESTORE', `Restored backup from ${backup.backupDate}`, clientIp(req));
   res.json({ message: 'System restored' });
 }));
+
+router.get('/backups', (req, res) => res.json(listBackups()));
+
+router.post('/backups', asyncHandler(async (req, res) => {
+  const backup = await createBackup();
+  await logActivity(req.user.id, 'DATABASE_BACKUP', `Saved database backup ${backup.name}`, clientIp(req));
+  res.status(201).json(backup);
+}));
+
+router.get('/backups/:name', (req, res) => {
+  const file = backupPath(req.params.name);
+  if (!file) return res.status(404).json({ message: 'Backup not found' });
+  return res.download(file, req.params.name);
+});
 
 router.post('/test-email', asyncHandler(async (req, res) => {
   const to = trimmed(req.body.to);

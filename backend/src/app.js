@@ -6,6 +6,8 @@ const multer = require('multer');
 const config = require('./config');
 const { settings } = require('./settings');
 const { HttpError } = require('./lib/http');
+const { securityHeaders } = require('./middleware/security');
+const { get } = require('./db');
 
 const authRoutes = require('./routes/auth');
 const companyRoutes = require('./routes/companies');
@@ -37,7 +39,8 @@ function errorHandler(err, req, res, _next) {
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 'loopback');
+  app.set('trust proxy', config.trustProxy);
+  app.use(securityHeaders);
   app.use(cors({ origin: config.corsOrigins }));
   app.use(express.json({ limit: '25mb' }));
 
@@ -57,6 +60,13 @@ function createApp() {
   app.use('/api/admin', adminRoutes);
 
   app.get('/api', (req, res) => res.json({ name: 'Document Management System API', version: VERSION }));
+
+  // For uptime checks by hosting platforms; reveals nothing but up or down.
+  app.get('/api/health', (req, res) => {
+    get('SELECT 1 AS ok')
+      .then(() => res.json({ status: 'ok' }))
+      .catch(() => res.status(503).json({ status: 'unavailable' }));
+  });
   app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
 
   if (fs.existsSync(config.frontendBuildDir)) {

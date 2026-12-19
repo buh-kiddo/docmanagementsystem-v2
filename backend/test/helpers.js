@@ -14,6 +14,7 @@ Object.assign(process.env, {
 });
 
 const { start } = require('../server');
+const { closeDatabase } = require('../src/db');
 
 let server;
 let baseUrl;
@@ -24,8 +25,16 @@ async function startServer() {
 }
 
 async function stopServer() {
+  server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
-  fs.rmSync(tmp, { recursive: true, force: true });
+  await closeDatabase();
+  try {
+    // Windows can hold a file for a moment after it is closed, so retry briefly.
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch (err) {
+    // A leftover temp folder is not a test failure; the OS clears its temp folder.
+    console.warn(`Could not remove ${tmp}: ${err.code}`);
+  }
 }
 
 async function api(method, url, { token, body, form } = {}) {

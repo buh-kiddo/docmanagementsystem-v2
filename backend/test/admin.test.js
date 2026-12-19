@@ -90,3 +90,28 @@ test('export, cleanup and health', async () => {
 
   assert.equal((await api('GET', '/api/admin/system-health', { token: ctx.admin })).data.status, 'healthy');
 });
+
+test('database backups: create, list, download, keep only the newest', async () => {
+  await api('PUT', '/api/admin/system-settings', { token: ctx.admin, body: { autoBackup: { keep: 2 } } });
+  const first = await api('POST', '/api/admin/backups', { token: ctx.admin });
+  assert.equal(first.status, 201, JSON.stringify(first.data));
+  assert.match(first.data.name, /^dms-\d{8}-\d{6}\.db$/);
+
+  const file = await api('GET', `/api/admin/backups/${first.data.name}`, { token: ctx.admin });
+  assert.equal(file.status, 200);
+  assert.equal(file.data.subarray(0, 15).toString(), 'SQLite format 3');
+
+  // Several in the same second get their own names instead of clashing.
+  assert.equal((await api('POST', '/api/admin/backups', { token: ctx.admin })).status, 201);
+  const newest = await api('POST', '/api/admin/backups', { token: ctx.admin });
+  assert.equal(newest.status, 201);
+  const list = (await api('GET', '/api/admin/backups', { token: ctx.admin })).data;
+  assert.equal(list.length, 2);
+  assert.equal(list[0].name, newest.data.name);
+
+  assert.equal((await api('GET', '/api/admin/backups/..%2Fdms.db', { token: ctx.admin })).status, 404);
+  const manager = await login('mary', 'Password123');
+  assert.equal((await api('GET', '/api/admin/backups', { token: manager })).status, 403);
+  const saved = (await api('GET', '/api/admin/system-settings', { token: ctx.admin })).data.autoBackup;
+  assert.deepEqual(saved, { enabled: true, intervalHours: 24, keep: 2 });
+});

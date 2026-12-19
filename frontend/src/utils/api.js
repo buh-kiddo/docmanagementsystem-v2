@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-// In development the React dev server proxies /api to the backend (see "proxy"
-// in package.json); in production the backend serves the app itself.
-export const API_BASE_URL = process.env.REACT_APP_API_URL || '/api';
+// In development Vite proxies /api to the backend (see vite.config.js);
+// in production the backend serves the app itself.
+export const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const http = axios.create({ baseURL: API_BASE_URL });
 
@@ -189,5 +189,8 @@ export const systemAPI = {
   createBackup: () => post('/admin/system-backup'),
   restoreBackup: (backup) => post('/admin/system-restore', { backup }),
   getHealth: () => get('/admin/system-health'),
-  testEmail: (to) => post('/admin/test-email', { to })
+  testEmail: (to) => post('/admin/test-email', { to }),
+  getBackups: () => get('/admin/backups'),
+  createDatabaseBackup: () => post('/admin/backups'),
+  downloadBackup: (name) => download(`/admin/backups/${encodeURIComponent(name)}`, name)
 };

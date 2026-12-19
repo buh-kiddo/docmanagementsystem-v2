@@ -2,7 +2,7 @@
 
 A multi-company system for business documents: **Quotations, LPOs, Invoices, Receipts and Delivery Notes**, with line items, automatic numbering, comments, favourites, sharing, version history and PDF download.
 
-Built with React + Material-UI (frontend) and Node.js + Express + SQLite (backend).
+Built with React + Material-UI + Vite (frontend) and Node.js + Express + SQLite (backend).
 
 ## Roles
 
@@ -41,12 +41,24 @@ npm run build     # builds the React app into frontend/build
 npm start         # one server on port 5000 serves both the app and the API
 ```
 
+To put it online with HTTPS (Docker + Caddy), on an office PC, or on a hosting platform, see [DEPLOYMENT.md](DEPLOYMENT.md). Once online it can be installed on phones like an app.
+
+### Test data from the old PHP system
+
+Export the old database from phpMyAdmin (your database → **Export** → Quick, SQL), then:
+```bash
+cd backend
+npm run import-legacy -- path/to/export.sql --password Test1234
+```
+This creates a separate database, `backend/data/legacy-test.db`, with the old companies, users, clients and documents; your real data is not touched. Add `--dry-run` to only see what would be imported. To open the app on it, set `DB_PATH=./data/legacy-test.db` in `backend/.env` and restart (remove the line to go back).
+
 ## Tests
 
 ```bash
-npm test
+npm test          # backend (about 80 tests, temporary database) and frontend (Vitest)
+npm run lint      # frontend code checks
 ```
-Runs the backend test suite (Node's built-in test runner, about 70 tests) against a temporary database, so your real data is never touched. The PDF tests need Chrome, which Puppeteer installs automatically.
+The backend tests never touch your real data. The PDF tests need Chrome, which Puppeteer installs automatically. GitHub Actions runs all of this, and a Docker build, on every push.
 
 ## Documents
 
@@ -80,11 +92,12 @@ Numbers follow `PREFIX-DDMMYY-NNN`, counted per company and restarting each day,
 | What | Where | In git? |
 |---|---|---|
 | Database | `backend/data/dms.db` | No |
+| Automatic backups | `backend/data/backups/` | No |
 | Company logos | `backend/uploads/logos/` (public, used on documents) | No |
 | Attached files | `backend/uploads/files/` (only through a logged-in download) | No |
 | Secrets | `backend/.env`, `backend/data/.jwt-secret` | No |
 
-Back these up. The admin **System → Backup** button also downloads a full backup file, which includes password hashes, so store it safely.
+The database is copied automatically (every 24 hours by default, under **Database → Automatic backups**); also back up `backend/uploads`. The admin **System → Backup** button downloads a full backup file, which includes password hashes, so store it safely.
 
 ## Project structure
 
@@ -101,8 +114,13 @@ backend/
     routes/                 auth, companies, users, clients, documents, approvals, tasks, notifications, reports, admin
     documents/              types, totals, numbering, approvals, payments, version comparison, queries
     pdf/                    PDF layout (template.js) and rendering
+    importer/               reading the old PHP/MySQL data
+    backups.js              automatic database backups
     lib/                    shared helpers
+  scripts/import-legacy.js  import command
   test/                     automated tests
+frontend/
+  index.html, vite.config.js, public/ (app icons, phone install files)
 frontend/src/
   pages/                    login pages and the main layout
   components/documents/     documents list, form, details
@@ -131,14 +149,18 @@ All routes except `/api/login` and `/api` need the header `Authorization: Bearer
 - **Tasks:** `GET/POST /api/tasks` (`?scope=mine&status=&documentId=`), `PUT/DELETE /api/tasks/:id`
 - **Notifications:** `GET /api/notifications`, `POST /api/notifications/:id/read`, `POST /api/notifications/read-all`
 - **Reports:** `GET /api/reports/summary?from=&to=`
-- **Admin:** under `/api/admin`: `audit-logs`, `login-attempts`, `active-sessions`, `sessions/:id`, `system-stats`, `cleanup-data`, `export-data`, `system-settings`, `system-backup`, `system-restore`, `system-health`, `test-email`
+- **Admin:** under `/api/admin`: `audit-logs`, `login-attempts`, `active-sessions`, `sessions/:id`, `system-stats`, `cleanup-data`, `export-data`, `system-settings`, `system-backup`, `system-restore`, `system-health`, `test-email`, `backups` (list/create), `backups/:name` (download)
+- **Health (public):** `GET /api/health`
 
 ## Roadmap
 
 - [x] **Stage 1:** everything stored in the database, security fixes, tests
 - [x] **Stage 2:** currency per company (KES), logo and KRA PIN on PDFs, Clients screen, shipping/notes/terms, Receipt and Delivery Note forms, editing with version history
 - [x] **Stage 3:** multi-step approval workflows, tasks, version comparison, signatures, reports, notifications, email, phone layout
-- [ ] **Stage 4:** optional import of test data from the older PHP/MySQL version
+- [x] **Stage 4:** import of test data from the older PHP/MySQL version
+- [x] **Stage 5:** Vite, frontend tests and linting, GitHub Actions, automatic backups
+- [x] **Stage 6:** Docker, HTTPS deployment guide, security headers, login limits, installable on phones
+- [ ] **Next:** KRA eTIMS, M-Pesa (Daraja) payments, SMS/WhatsApp
 
 ## License
 

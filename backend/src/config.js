@@ -13,7 +13,7 @@ const dataDir = path.dirname(dbPath);
 const uploadsDir = resolveFromRoot(process.env.UPLOADS_DIR, path.join(ROOT, 'uploads'));
 
 function ensureDirectories() {
-  [dataDir, path.join(uploadsDir, 'logos'), path.join(uploadsDir, 'files'), path.join(uploadsDir, 'signatures')].forEach((dir) => {
+  [dataDir, path.join(dataDir, 'backups'), path.join(uploadsDir, 'logos'), path.join(uploadsDir, 'files'), path.join(uploadsDir, 'signatures')].forEach((dir) => {
     fs.mkdirSync(dir, { recursive: true });
   });
 }
@@ -47,6 +47,7 @@ module.exports = {
   logosDir: path.join(uploadsDir, 'logos'),
   filesDir: path.join(uploadsDir, 'files'),
   signaturesDir: path.join(uploadsDir, 'signatures'),
+  backupsDir: path.join(dataDir, 'backups'),
   frontendBuildDir: path.join(ROOT, '..', 'frontend', 'build'),
   ensureDirectories,
   jwtSecret,
@@ -55,6 +56,14 @@ module.exports = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   timezone: process.env.APP_TIMEZONE || 'Africa/Nairobi',
+  // Behind a reverse proxy (Caddy, Nginx, a hosting platform) set TRUST_PROXY=1
+  // so client IPs and HTTPS are detected correctly.
+  trustProxy: process.env.TRUST_PROXY ? (Number.isNaN(Number(process.env.TRUST_PROXY)) ? process.env.TRUST_PROXY : Number(process.env.TRUST_PROXY)) : 'loopback',
+  // Chrome's sandbox does not work in most containers; the PDF page runs no
+  // JavaScript and has no network access, so it is safe to turn it off there.
+  chromeArgs: process.env.CHROME_NO_SANDBOX === 'true' ? ['--no-sandbox', '--disable-setuid-sandbox'] : [],
+  // Offices often share one internet address, so the per-address limit is higher.
+  loginLimit: { perUsername: 10, perAddress: 50, windowMinutes: 15 },
   defaultCurrency: (process.env.DEFAULT_CURRENCY || 'KES').toUpperCase(),
   admin: {
     username: process.env.ADMIN_USERNAME || 'admin',

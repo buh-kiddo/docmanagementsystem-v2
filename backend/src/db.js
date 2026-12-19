@@ -312,4 +312,12 @@ const initDatabase = async () => {
   for (const sql of INDEXES) await run(sql);
 };
 
-module.exports = { initDatabase, get, all, run, exec, withTransaction };
+/** Closes the connection (it reopens on next use). Windows keeps the file locked until then. */
+const closeDatabase = () => new Promise((resolve, reject) => {
+  if (!connection) return resolve();
+  const closing = connection;
+  connection = undefined;
+  closing.close((err) => (err ? reject(err) : resolve()));
+});
+
+module.exports = { initDatabase, closeDatabase, get, all, run, exec, withTransaction };

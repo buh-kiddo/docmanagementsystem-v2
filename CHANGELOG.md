@@ -2,6 +2,22 @@
 
 ## 2.0.0
 
+### Stage 6
+- Dockerfile (uses Debian's Chromium for PDFs) and Docker Compose with Caddy for automatic HTTPS; deployment guide in DEPLOYMENT.md.
+- Security headers (Content-Security-Policy, frame and type protections, HSTS over HTTPS); `TRUST_PROXY` for running behind a proxy.
+- Failed logins are limited: 10 per username or 50 per address in 15 minutes.
+- Public `GET /api/health` for uptime checks.
+- Installable on phones: web app manifest, icons and a service worker that caches only the app's own files.
+
+### Stage 5
+- Frontend moved from Create React App to Vite (`npm run dev` / `build` / `preview`); components are `.jsx`; `VITE_API_URL` replaces `REACT_APP_API_URL`. The dev server is reachable from phones on the same network.
+- Frontend tests with Vitest and Testing Library; ESLint with React and Hooks rules.
+- GitHub Actions: backend tests on Node 22 and 26, frontend lint/tests/build, Docker build.
+- Automatic database backups (default every 24 hours, keeping 14) with list, download and "back up now" under Database.
+
+### Stage 4
+- `npm run import-legacy -- export.sql` reads a phpMyAdmin or mysqldump export of the old PHP system and imports companies, users, clients, documents and line items into a separate test database, with a dry-run mode and a list of anything it could not carry over.
+
 ### Stage 3
 - Puppeteer upgraded to 25 so PDFs work on Node.js 26; it is now loaded only when a PDF is made. Node.js 22.12 or newer is required.
 - Multi-step approval workflows per document type, optionally from an amount upwards; each step is approved by any manager or a named person. Without a workflow a manager approves in one step.
