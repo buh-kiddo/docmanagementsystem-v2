@@ -11,18 +11,18 @@ import {
   Avatar,
   Chip,
   Button,
-  Badge
+  Badge,
+  Alert
 } from '@mui/material';
 import {
   Description,
   Comment,
-  Favorite,
-  Share,
   Update
 } from '@mui/icons-material';
-import { documentAPI } from '../utils/auth';
+import { documentAPI, errorMessage } from '../utils/api';
 
 const ActivityFeed = ({ user }) => {
+  const [loadError, setLoadError] = useState('');
   const [activities, setActivities] = useState([]);
   const [notifications, setNotifications] = useState([]);
 
@@ -34,10 +34,10 @@ const ActivityFeed = ({ user }) => {
   const fetchActivities = async () => {
     try {
       const documents = await documentAPI.getAll();
-      
+
       // Generate activity feed from documents
       const activityList = [];
-      
+
       documents.forEach(doc => {
         // Document creation
         activityList.push({
@@ -48,7 +48,7 @@ const ActivityFeed = ({ user }) => {
           timestamp: doc.createdAt,
           icon: <Description />
         });
-        
+
         // Comments
         doc.comments?.forEach(comment => {
           activityList.push({
@@ -60,7 +60,7 @@ const ActivityFeed = ({ user }) => {
             icon: <Comment />
           });
         });
-        
+
         // Version updates
         if (doc.version > 1) {
           activityList.push({
@@ -73,13 +73,13 @@ const ActivityFeed = ({ user }) => {
           });
         }
       });
-      
+
       // Sort by timestamp
       activityList.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
       setActivities(activityList.slice(0, 20));
-      
+
     } catch (error) {
-      console.error('Failed to fetch activities');
+      setLoadError(errorMessage(error, 'Could not load activity'));
     }
   };
 
@@ -87,12 +87,12 @@ const ActivityFeed = ({ user }) => {
     try {
       const documents = await documentAPI.getAll();
       const notifs = [];
-      
+
       // Due date notifications
       const today = new Date();
       const tomorrow = new Date(today);
       tomorrow.setDate(tomorrow.getDate() + 1);
-      
+
       documents.forEach(doc => {
         if (doc.dueDate) {
           const dueDate = new Date(doc.dueDate);
@@ -106,7 +106,7 @@ const ActivityFeed = ({ user }) => {
             });
           }
         }
-        
+
         // Assignment notifications
         if (doc.assignedTo === user.id) {
           notifs.push({
@@ -118,10 +118,10 @@ const ActivityFeed = ({ user }) => {
           });
         }
       });
-      
+
       setNotifications(notifs);
     } catch (error) {
-      console.error('Failed to generate notifications');
+      setLoadError(errorMessage(error, 'Could not load notifications'));
     }
   };
 
@@ -155,6 +155,7 @@ const ActivityFeed = ({ user }) => {
 
   return (
     <Box>
+      {loadError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setLoadError('')}>{loadError}</Alert>}
       <Typography variant="h4" sx={{ fontWeight: 700, mb: 3 }}>
         Activity Feed
       </Typography>
@@ -188,7 +189,7 @@ const ActivityFeed = ({ user }) => {
           <Typography variant="h6" gutterBottom>
             Recent Activity
           </Typography>
-          
+
           <List>
             {activities.map((activity) => (
               <ListItem key={activity.id} divider>
@@ -203,9 +204,9 @@ const ActivityFeed = ({ user }) => {
                       <Typography variant="body2">
                         <strong>{activity.user}</strong> {getActivityMessage(activity)}
                       </Typography>
-                      <Chip 
-                        label={activity.type} 
-                        size="small" 
+                      <Chip
+                        label={activity.type}
+                        size="small"
                         color={getActivityColor(activity.type)}
                       />
                     </Box>
@@ -215,13 +216,13 @@ const ActivityFeed = ({ user }) => {
               </ListItem>
             ))}
           </List>
-          
+
           {activities.length === 0 && (
             <Typography variant="body2" color="text.secondary" textAlign="center" py={3}>
               No recent activity
             </Typography>
           )}
-          
+
           <Box textAlign="center" mt={2}>
             <Button variant="outlined" onClick={fetchActivities}>
               Refresh Activity

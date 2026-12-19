@@ -18,8 +18,9 @@ import {
   DialogActions,
   Chip
 } from '@mui/material';
-import { Save, Backup, Restore, Health } from '@mui/icons-material';
-import { systemAPI } from '../utils/auth';
+import { Save, Backup, Restore } from '@mui/icons-material';
+import { systemAPI } from '../utils/api';
+import EmailSettingsCard from './admin/EmailSettingsCard';
 
 const SystemManagement = () => {
   const [tabValue, setTabValue] = useState(0);
@@ -82,7 +83,7 @@ const SystemManagement = () => {
 
   const handleRestore = async () => {
     if (!backupFile) return;
-    
+
     setLoading(true);
     try {
       const text = await backupFile.text();
@@ -238,6 +239,13 @@ const SystemManagement = () => {
           </Grid>
 
           <Grid item xs={12}>
+            <EmailSettingsCard
+              value={settings.emailSettings}
+              onChange={(emailSettings) => setSettings({ ...settings, emailSettings })}
+            />
+          </Grid>
+
+          <Grid item xs={12}>
             <Button
               variant="contained"
               startIcon={<Save />}
@@ -303,8 +311,8 @@ const SystemManagement = () => {
             <Card>
               <CardContent>
                 <Typography variant="h6" gutterBottom>System Status</Typography>
-                <Chip 
-                  label={health.status || 'Unknown'} 
+                <Chip
+                  label={health.status || 'Unknown'}
                   color={health.status === 'healthy' ? 'success' : 'error'}
                   sx={{ mb: 2 }}
                 />
@@ -336,8 +344,8 @@ const SystemManagement = () => {
                 {health.services && Object.entries(health.services).map(([service, status]) => (
                   <Box key={service} display="flex" justifyContent="space-between" mb={1}>
                     <Typography variant="body2">{service}:</Typography>
-                    <Chip 
-                      label={status} 
+                    <Chip
+                      label={status}
                       color={status === 'active' || status === 'connected' || status === 'accessible' ? 'success' : 'error'}
                       size="small"
                     />
@@ -364,9 +372,9 @@ const SystemManagement = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setRestoreDialog(false)}>Cancel</Button>
-          <Button 
-            onClick={handleRestore} 
-            variant="contained" 
+          <Button
+            onClick={handleRestore}
+            variant="contained"
             color="warning"
             disabled={!backupFile || loading}
           >

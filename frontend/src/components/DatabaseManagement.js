@@ -13,7 +13,7 @@ import {
   DialogActions
 } from '@mui/material';
 import { Download, CleaningServices, Assessment } from '@mui/icons-material';
-import { systemAPI } from '../utils/auth';
+import { systemAPI } from '../utils/api';
 
 const DatabaseManagement = () => {
   const [stats, setStats] = useState({});

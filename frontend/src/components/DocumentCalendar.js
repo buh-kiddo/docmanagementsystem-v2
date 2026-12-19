@@ -11,11 +11,13 @@ import {
   DialogTitle,
   DialogContent,
   TextField,
-  DialogActions
+  DialogActions,
+  Alert
 } from '@mui/material';
-import { documentAPI } from '../utils/auth';
+import { documentAPI, errorMessage } from '../utils/api';
 
 const DocumentCalendar = ({ user }) => {
+  const [loadError, setLoadError] = useState('');
   const [documents, setDocuments] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [dueDateDialog, setDueDateDialog] = useState(false);
@@ -31,12 +33,12 @@ const DocumentCalendar = ({ user }) => {
       const data = await documentAPI.getAll();
       setDocuments(data);
     } catch (error) {
-      console.error('Failed to fetch documents');
+      setLoadError(errorMessage(error, 'Could not load documents'));
     }
   };
 
   const getDocumentsForDate = (date) => {
-    return documents.filter(doc => 
+    return documents.filter(doc =>
       doc.dueDate && doc.dueDate.split('T')[0] === date
     );
   };
@@ -52,14 +54,14 @@ const DocumentCalendar = ({ user }) => {
 
   const getOverdueDocs = () => {
     const today = new Date();
-    return documents.filter(doc => 
+    return documents.filter(doc =>
       doc.dueDate && new Date(doc.dueDate) < today && doc.workflow !== 'approved'
     );
   };
 
   const handleSetDueDate = async () => {
     if (!selectedDoc || !dueDate) return;
-    
+
     try {
       await documentAPI.updateWorkflow(selectedDoc.id, selectedDoc.workflow, selectedDoc.assignedTo, dueDate);
       setDueDateDialog(false);
@@ -67,7 +69,7 @@ const DocumentCalendar = ({ user }) => {
       setDueDate('');
       fetchDocuments();
     } catch (error) {
-      console.error('Failed to set due date');
+      setLoadError(errorMessage(error, 'Could not set the due date'));
     }
   };
 
@@ -77,6 +79,7 @@ const DocumentCalendar = ({ user }) => {
 
   return (
     <Box>
+      {loadError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setLoadError('')}>{loadError}</Alert>}
       <Typography variant="h4" sx={{ fontWeight: 700, mb: 3 }}>
         Document Calendar
       </Typography>
@@ -95,7 +98,7 @@ const DocumentCalendar = ({ user }) => {
                   size="small"
                 />
               </Box>
-              
+
               {/* Today's Documents */}
               <Typography variant="subtitle1" gutterBottom>
                 Documents due on {new Date(selectedDate).toLocaleDateString()}:
@@ -109,10 +112,10 @@ const DocumentCalendar = ({ user }) => {
                           <Typography variant="body1" sx={{ fontWeight: 600 }}>
                             {doc.title}
                           </Typography>
-                          <Chip 
-                            label={doc.type} 
-                            size="small" 
-                            color="primary" 
+                          <Chip
+                            label={doc.type}
+                            size="small"
+                            color="primary"
                             sx={{ mt: 1 }}
                           />
                         </CardContent>

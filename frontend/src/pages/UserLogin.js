@@ -9,7 +9,7 @@ import {
   Alert
 } from '@mui/material';
 import { Business } from '@mui/icons-material';
-import { authAPI } from '../utils/auth';
+import { authAPI } from '../utils/api';
 
 const UserLogin = ({ onLogin }) => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
@@ -37,8 +37,8 @@ const UserLogin = ({ onLogin }) => {
   };
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh', 
+    <Box sx={{
+      minHeight: '100vh',
       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
       display: 'flex',
       alignItems: 'center',
@@ -46,10 +46,10 @@ const UserLogin = ({ onLogin }) => {
       p: 2
     }}>
       <Container component="main" maxWidth="sm">
-        <Paper 
-          elevation={0} 
-          sx={{ 
-            padding: 6, 
+        <Paper
+          elevation={0}
+          sx={{
+            padding: 6,
             borderRadius: 4,
             boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.25)',
             border: '1px solid rgba(255,255,255,0.1)',
@@ -79,9 +79,9 @@ const UserLogin = ({ onLogin }) => {
               Document Management System
             </Typography>
           </Box>
-          
+
           {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-          
+
           <Box component="form" onSubmit={handleSubmit}>
             <TextField
               margin="normal"
@@ -104,8 +104,8 @@ const UserLogin = ({ onLogin }) => {
               type="submit"
               fullWidth
               variant="contained"
-              sx={{ 
-                mt: 4, 
+              sx={{
+                mt: 4,
                 mb: 3,
                 py: 1.5,
                 background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -122,10 +122,10 @@ const UserLogin = ({ onLogin }) => {
               {loading ? 'Signing In...' : 'Sign In'}
             </Button>
           </Box>
-          
+
           <Box textAlign="center" mt={2}>
-            <Button 
-              variant="text" 
+            <Button
+              variant="text"
               onClick={() => window.location.href = '/admin-login'}
               sx={{ color: 'text.primary' }}
             >

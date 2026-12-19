@@ -6,7 +6,7 @@ import LoginSelector from './pages/LoginSelector';
 import AdminLogin from './pages/AdminLogin';
 import UserLogin from './pages/UserLogin';
 import Dashboard from './pages/Dashboard';
-import { authAPI } from './utils/auth';
+import { authAPI } from './utils/api';
 
 const theme = createTheme({
   palette: {
@@ -108,29 +108,29 @@ function App() {
       <CssBaseline />
       <Router>
         <Routes>
-          <Route 
-            path="/" 
+          <Route
+            path="/"
             element={
               user ? <Navigate to="/dashboard" /> : <LoginSelector />
-            } 
+            }
           />
-          <Route 
-            path="/admin-login" 
+          <Route
+            path="/admin-login"
             element={
               user ? <Navigate to="/dashboard" /> : <AdminLogin onLogin={handleLogin} />
-            } 
+            }
           />
-          <Route 
-            path="/user-login" 
+          <Route
+            path="/user-login"
             element={
               user ? <Navigate to="/dashboard" /> : <UserLogin onLogin={handleLogin} />
-            } 
+            }
           />
-          <Route 
-            path="/dashboard" 
+          <Route
+            path="/dashboard"
             element={
               user ? <Dashboard user={user} onLogout={handleLogout} /> : <Navigate to="/" />
-            } 
+            }
           />
         </Routes>
       </Router>

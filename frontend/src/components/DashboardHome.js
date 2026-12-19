@@ -4,7 +4,8 @@ import {
   Card,
   CardContent,
   Typography,
-  Box
+  Box,
+  Alert
 } from '@mui/material';
 import {
   Business,
@@ -12,9 +13,10 @@ import {
   Description,
   TrendingUp
 } from '@mui/icons-material';
-import { companyAPI, userAPI, documentAPI } from '../utils/auth';
+import { companyAPI, userAPI, documentAPI, errorMessage } from '../utils/api';
 
 const DashboardHome = ({ user }) => {
+  const [loadError, setLoadError] = useState('');
   const [stats, setStats] = useState({
     companies: 0,
     users: 0,
@@ -46,7 +48,7 @@ const DashboardHome = ({ user }) => {
           });
         }
       } catch (error) {
-        console.error('Error fetching stats:', error);
+        setLoadError(errorMessage(error, 'Could not load statistics'));
         setStats({ companies: 0, users: 0, documents: 0 });
       }
     };
@@ -55,7 +57,7 @@ const DashboardHome = ({ user }) => {
   }, [user.role]);
 
   const StatCard = ({ title, value, icon, color }) => (
-    <Card sx={{ 
+    <Card sx={{
       background: 'white',
       border: `2px solid ${color}`,
       boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
@@ -90,6 +92,7 @@ const DashboardHome = ({ user }) => {
 
   return (
     <Box>
+      {loadError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setLoadError('')}>{loadError}</Alert>}
       <Typography variant="h4" gutterBottom>
         Welcome, {user.username}!
       </Typography>

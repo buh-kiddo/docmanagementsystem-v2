@@ -24,7 +24,7 @@ import {
   IconButton
 } from '@mui/material';
 import { Add, Edit, Delete } from '@mui/icons-material';
-import { userAPI, companyAPI } from '../utils/auth';
+import { userAPI, companyAPI } from '../utils/api';
 
 const UserManagement = ({ user }) => {
   const [users, setUsers] = useState([]);
@@ -33,6 +33,7 @@ const UserManagement = ({ user }) => {
   const [formData, setFormData] = useState({
     username: '',
     password: '',
+    email: '',
     role: 'user',
     companyId: '',
     status: 'active'
@@ -62,7 +63,7 @@ const UserManagement = ({ user }) => {
       const data = await companyAPI.getAll();
       setCompanies(data);
     } catch (error) {
-      console.error('Failed to fetch companies');
+      setError('Failed to fetch companies');
     }
   };
 
@@ -76,13 +77,14 @@ const UserManagement = ({ user }) => {
           username: formData.username,
           role: formData.role,
           companyId: formData.companyId,
-          status: formData.status
+          status: formData.status,
+          email: formData.email
         });
       } else {
         await userAPI.create(formData);
       }
       setOpen(false);
-      setFormData({ username: '', password: '', role: 'user', companyId: '', status: 'active' });
+      setFormData({ username: '', password: '', email: '', role: 'user', companyId: '', status: 'active' });
       setEditingUser(null);
       fetchUsers();
     } catch (error) {
@@ -99,7 +101,8 @@ const UserManagement = ({ user }) => {
       password: '',
       role: userData.role,
       companyId: userData.companyId,
-      status: userData.status || 'active'
+      status: userData.status || 'active',
+      email: userData.email || ''
     });
     setOpen(true);
   };
@@ -163,8 +166,8 @@ const UserManagement = ({ user }) => {
               <TableRow key={userData.id}>
                 <TableCell>{userData.username}</TableCell>
                 <TableCell>
-                  <Chip 
-                    label={userData.role} 
+                  <Chip
+                    label={userData.role}
                     color={getRoleColor(userData.role)}
                     size="small"
                   />
@@ -173,8 +176,8 @@ const UserManagement = ({ user }) => {
                   {userData.companyId ? getCompanyName(userData.companyId) : 'N/A'}
                 </TableCell>
                 <TableCell>
-                  <Chip 
-                    label={(userData.status || 'active').toUpperCase()} 
+                  <Chip
+                    label={(userData.status || 'active').toUpperCase()}
                     color={(userData.status || 'active') === 'active' ? 'success' : 'error'}
                     size="small"
                   />
@@ -211,6 +214,15 @@ const UserManagement = ({ user }) => {
             variant="outlined"
             value={formData.username}
             onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+          />
+          <TextField
+            margin="dense"
+            label="Email (optional, for notifications)"
+            type="email"
+            fullWidth
+            variant="outlined"
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
           />
           {!editingUser && (
             <TextField

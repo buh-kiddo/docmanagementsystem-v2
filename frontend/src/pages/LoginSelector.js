@@ -14,8 +14,8 @@ const LoginSelector = () => {
   const navigate = useNavigate();
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh', 
+    <Box sx={{
+      minHeight: '100vh',
       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
       display: 'flex',
       alignItems: 'center',
@@ -25,19 +25,19 @@ const LoginSelector = () => {
       <Container component="main" maxWidth="lg">
         <Box textAlign="center" mb={6}>
           <Typography component="h1" variant="h2" sx={{ fontWeight: 800, color: 'white', mb: 2, textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
-            📄 Document Management
+            Document Management
           </Typography>
           <Typography variant="h5" sx={{ color: 'white', fontWeight: 400, opacity: 0.95, textShadow: '0 1px 2px rgba(0,0,0,0.2)' }}>
             Choose your access portal
           </Typography>
         </Box>
-        
+
         <Grid container spacing={4} justifyContent="center">
           <Grid item xs={12} md={5}>
-            <Paper 
+            <Paper
               elevation={0}
-              sx={{ 
-                padding: 6, 
+              sx={{
+                padding: 6,
                 textAlign: 'center',
                 cursor: 'pointer',
                 borderRadius: 4,
@@ -45,7 +45,7 @@ const LoginSelector = () => {
                 backdropFilter: 'blur(10px)',
                 border: '1px solid rgba(255,255,255,0.2)',
                 transition: 'all 0.3s ease',
-                '&:hover': { 
+                '&:hover': {
                   transform: 'translateY(-8px)',
                   boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.25)'
                 }
@@ -73,10 +73,10 @@ const LoginSelector = () => {
               <Typography variant="body1" sx={{ mb: 4, lineHeight: 1.6, color: 'text.secondary' }}>
                 System administration and company management dashboard
               </Typography>
-              <Button 
-                variant="contained" 
+              <Button
+                variant="contained"
                 fullWidth
-                sx={{ 
+                sx={{
                   py: 1.5,
                   background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
                   borderRadius: 2,
@@ -88,12 +88,12 @@ const LoginSelector = () => {
               </Button>
             </Paper>
           </Grid>
-          
+
           <Grid item xs={12} md={5}>
-            <Paper 
+            <Paper
               elevation={0}
-              sx={{ 
-                padding: 6, 
+              sx={{
+                padding: 6,
                 textAlign: 'center',
                 cursor: 'pointer',
                 borderRadius: 4,
@@ -101,7 +101,7 @@ const LoginSelector = () => {
                 backdropFilter: 'blur(10px)',
                 border: '1px solid rgba(255,255,255,0.2)',
                 transition: 'all 0.3s ease',
-                '&:hover': { 
+                '&:hover': {
                   transform: 'translateY(-8px)',
                   boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.25)'
                 }
@@ -129,10 +129,10 @@ const LoginSelector = () => {
               <Typography variant="body1" sx={{ mb: 4, lineHeight: 1.6, color: 'text.secondary' }}>
                 Document management for managers and team members
               </Typography>
-              <Button 
-                variant="contained" 
+              <Button
+                variant="contained"
                 fullWidth
-                sx={{ 
+                sx={{
                   py: 1.5,
                   background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
                   borderRadius: 2,

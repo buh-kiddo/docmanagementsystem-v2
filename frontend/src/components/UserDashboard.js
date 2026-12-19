@@ -12,7 +12,8 @@ import {
   List,
   ListItem,
   ListItemText,
-  ListItemIcon
+  ListItemIcon,
+  Alert
 } from '@mui/material';
 import {
   Description,
@@ -21,9 +22,10 @@ import {
   Person,
   Business
 } from '@mui/icons-material';
-import { documentAPI, userAPI, companyAPI } from '../utils/auth';
+import { documentAPI, companyAPI, errorMessage } from '../utils/api';
 
 const UserDashboard = ({ user }) => {
+  const [loadError, setLoadError] = useState('');
   const [stats, setStats] = useState({
     totalDocuments: 0,
     recentDocuments: [],
@@ -49,7 +51,7 @@ const UserDashboard = ({ user }) => {
       // Calculate stats
       const now = new Date();
       const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-      
+
       const recentDocs = documents
         .filter(doc => new Date(doc.createdAt) >= weekAgo)
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -67,7 +69,7 @@ const UserDashboard = ({ user }) => {
         weeklyActivity: recentDocs.length
       });
     } catch (error) {
-      console.error('Error fetching dashboard data:', error);
+      setLoadError(errorMessage(error, 'Could not load your dashboard'));
     } finally {
       setLoading(false);
     }
@@ -94,15 +96,16 @@ const UserDashboard = ({ user }) => {
 
   return (
     <Box>
+      {loadError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setLoadError('')}>{loadError}</Alert>}
       {/* Welcome Section */}
       <Card sx={{ mb: 4, background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', color: 'white' }}>
         <CardContent sx={{ p: 4 }}>
           <Grid container spacing={3} alignItems="center">
             <Grid item>
               <Avatar
-                sx={{ 
-                  width: 80, 
-                  height: 80, 
+                sx={{
+                  width: 80,
+                  height: 80,
                   bgcolor: 'rgba(255,255,255,0.2)',
                   fontSize: '2rem',
                   fontWeight: 700
@@ -119,11 +122,11 @@ const UserDashboard = ({ user }) => {
                 {user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard
               </Typography>
               {company && (
-                <Chip 
+                <Chip
                   icon={<Business />}
                   label={company.name}
-                  sx={{ 
-                    bgcolor: 'rgba(255,255,255,0.2)', 
+                  sx={{
+                    bgcolor: 'rgba(255,255,255,0.2)',
                     color: 'white',
                     '& .MuiChip-icon': { color: 'white' }
                   }}
@@ -205,8 +208,8 @@ const UserDashboard = ({ user }) => {
                   <Grid item xs={12} sm={6} key={type}>
                     <Box display="flex" alignItems="center" justifyContent="space-between" mb={1}>
                       <Box display="flex" alignItems="center" gap={1}>
-                        <Chip 
-                          label={type} 
+                        <Chip
+                          label={type}
                           color={getTypeColor(type)}
                           size="small"
                         />
@@ -215,8 +218,8 @@ const UserDashboard = ({ user }) => {
                         {count}
                       </Typography>
                     </Box>
-                    <LinearProgress 
-                      variant="determinate" 
+                    <LinearProgress
+                      variant="determinate"
                       value={(count / stats.totalDocuments) * 100}
                       color={getTypeColor(type)}
                       sx={{ height: 6, borderRadius: 3 }}
@@ -246,8 +249,8 @@ const UserDashboard = ({ user }) => {
                         primary={doc.title}
                         secondary={
                           <Box display="flex" alignItems="center" gap={1} mt={0.5}>
-                            <Chip 
-                              label={doc.type} 
+                            <Chip
+                              label={doc.type}
                               color={getTypeColor(doc.type)}
                               size="small"
                             />
@@ -265,10 +268,10 @@ const UserDashboard = ({ user }) => {
                   No recent documents
                 </Typography>
               )}
-              
-              <Button 
-                variant="outlined" 
-                fullWidth 
+
+              <Button
+                variant="outlined"
+                fullWidth
                 sx={{ mt: 2 }}
                 href="#documents"
               >

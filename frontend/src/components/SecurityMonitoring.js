@@ -13,12 +13,14 @@ import {
   Tab,
   Button,
   Chip,
-  IconButton
+  IconButton,
+  Alert
 } from '@mui/material';
 import { Refresh, Block } from '@mui/icons-material';
-import { securityAPI } from '../utils/auth';
+import { securityAPI, errorMessage } from '../utils/api';
 
 const SecurityMonitoring = () => {
+  const [loadError, setLoadError] = useState('');
   const [tabValue, setTabValue] = useState(0);
   const [auditLogs, setAuditLogs] = useState([]);
   const [loginAttempts, setLoginAttempts] = useState([]);
@@ -41,7 +43,7 @@ const SecurityMonitoring = () => {
       setLoginAttempts(attempts);
       setActiveSessions(sessions);
     } catch (error) {
-      console.error('Failed to fetch security data');
+      setLoadError(errorMessage(error, 'Could not load security data'));
     } finally {
       setLoading(false);
     }
@@ -53,7 +55,7 @@ const SecurityMonitoring = () => {
         await securityAPI.terminateSession(sessionId);
         fetchData();
       } catch (error) {
-        console.error('Failed to terminate session');
+        setLoadError(errorMessage(error, 'Could not end the session'));
       }
     }
   };
@@ -69,6 +71,7 @@ const SecurityMonitoring = () => {
 
   return (
     <Box>
+      {loadError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setLoadError('')}>{loadError}</Alert>}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Typography variant="h4">Security Monitoring</Typography>
         <Button
@@ -105,8 +108,8 @@ const SecurityMonitoring = () => {
                   <TableCell>{new Date(log.timestamp).toLocaleString()}</TableCell>
                   <TableCell>{log.username || log.userId || 'System'}</TableCell>
                   <TableCell>
-                    <Chip 
-                      label={log.action} 
+                    <Chip
+                      label={log.action}
                       color={getActionColor(log.action)}
                       size="small"
                     />
@@ -138,8 +141,8 @@ const SecurityMonitoring = () => {
                   <TableCell>{attempt.username}</TableCell>
                   <TableCell>{attempt.ip}</TableCell>
                   <TableCell>
-                    <Chip 
-                      label={attempt.success ? 'Success' : 'Failed'} 
+                    <Chip
+                      label={attempt.success ? 'Success' : 'Failed'}
                       color={attempt.success ? 'success' : 'error'}
                       size="small"
                     />
@@ -171,8 +174,8 @@ const SecurityMonitoring = () => {
                   <TableCell>{new Date(session.loginTime).toLocaleString()}</TableCell>
                   <TableCell>{new Date(session.lastActivity).toLocaleString()}</TableCell>
                   <TableCell>
-                    <IconButton 
-                      color="error" 
+                    <IconButton
+                      color="error"
                       onClick={() => handleTerminateSession(session.id)}
                     >
                       <Block />
